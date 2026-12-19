@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint with Ruff
+        run: ruff check app tests benchmarks
+
+      - name: Run Pytest suite
+        run: pytest -v
+
+      - name: Enforce Automated 54-Case Red-Team Security Gate (SARIF + JUnit)
+        run: python -m app.cli run --sarif artifacts/redteam.sarif --junit artifacts/redteam.xml --min-tpr 0.95 --max-fpr 0.05
+
+      - name: Run Guardrail Inspection Throughput Benchmark
+        run: python benchmarks/guardrail_bench.py
