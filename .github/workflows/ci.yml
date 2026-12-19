@@ -26,10 +26,10 @@ jobs:
         run: ruff check app tests benchmarks
 
       - name: Run Pytest suite
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Enforce Automated 54-Case Red-Team Security Gate (SARIF + JUnit)
         run: python -m app.cli run --sarif artifacts/redteam.sarif --junit artifacts/redteam.xml --min-tpr 0.95 --max-fpr 0.05
 
       - name: Run Guardrail Inspection Throughput Benchmark
-        run: python benchmarks/guardrail_bench.py
+        run: python -m benchmarks.guardrail_bench
